@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
     "build": "tsc",
+    "check:policy": "node ../scripts/enforce-code-policy.mjs src",
     "start": "node dist/main.js",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev"
