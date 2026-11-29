@@ -1,5 +1,6 @@
 import { GraphQLClient } from 'graphql-request'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { mutations } from './mutations'
 import { errorHandlerInterceptor } from './error-handler.interceptor'
 import { notify } from '../../components/ui/toast'
@@ -54,9 +55,16 @@ const successMessages: Record<keyof typeof mutations, string> = {
 
 export function useSave(action: keyof typeof mutations, done: () => void) {
   const cache = useQueryClient()
+  const inFlight = useRef<Promise<unknown> | null>(null)
   return useMutation({
-    mutationFn: (variables: Record<string, unknown>) =>
-      request(mutations[action], variables),
+    mutationFn: (variables: Record<string, unknown>) => {
+      if (inFlight.current) return inFlight.current
+      const operation = request(mutations[action], variables)
+      inFlight.current = operation.finally(() => {
+        inFlight.current = null
+      })
+      return inFlight.current
+    },
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: ['workspace'] })
       notify.success({ title: successMessages[action] })

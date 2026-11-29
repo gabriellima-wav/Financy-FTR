@@ -51,7 +51,7 @@ O saldo total considera todo o histórico. Receitas e despesas do mês usam o m�
 
 ### Recuperação de senha
 
-Para ativar o envio do link, configure `SMTP_URL`, `MAIL_FROM` e `FRONTEND_URL` no backend e reinicie a API. A URL do frontend deve ser a origem que o destinatário consegue abrir. Cada link vale por 15 minutos e pode ser usado uma única vez. O fluxo de cadastro e login funciona sem servidor SMTP.
+Para ativar o envio do link, configure `SMTP_URL`, `MAIL_FROM` e `FRONTEND_URL` no backend e reinicie a API. A URL do frontend deve ser a origem que o destinatário consegue abrir. A API só aceita chamadas de navegador dessa origem; para liberar mais de uma origem, separe as URLs por vírgula. Cada link vale por 15 minutos e pode ser usado uma única vez. Ao redefinir a senha, todas as sessões anteriores são invalidadas. O fluxo de cadastro e login funciona sem servidor SMTP.
 
 ## Organização
 

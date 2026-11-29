@@ -39,7 +39,11 @@ export function Recovery({
           ),
   })
   return (
-    <Modal title={token ? 'Redefinir senha' : 'Recuperar senha'} close={close}>
+    <Modal
+      size="small"
+      title={token ? 'Redefinir senha' : 'Recuperar senha'}
+      close={close}
+    >
       {save.isSuccess ? (
         <>
           <p role="status">

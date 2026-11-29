@@ -15,6 +15,7 @@ import { PrismaModule } from './prisma/prisma.module'
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'schema.graphql'),
       sortSchema: true,
+      introspection: process.env.NODE_ENV !== 'production',
     }),
     AuthModule,
     UsersModule,

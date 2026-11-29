@@ -6,6 +6,7 @@ import { JwtModule } from '@nestjs/jwt'
 import { RecoveryService, RecoveryResolver } from './recovery'
 import { AuthService } from './auth.service'
 import { LoginInput, RegisterInput, AuthPayload } from './auth.dto'
+import { PrismaService } from '../prisma/prisma.module'
 
 function secret() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('gere-um-'))
@@ -14,14 +15,21 @@ function secret() {
 }
 @Injectable()
 class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private db: PrismaService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: secret(),
       algorithms: ['HS256'],
     })
   }
-  validate(payload: { sub: string }) {
+  async validate(payload: { sub?: unknown; sv?: unknown }) {
+    if (typeof payload.sub !== 'string' || !Number.isInteger(payload.sv))
+      return null
+    const user = await this.db.user.findUnique({
+      where: { id: payload.sub },
+      select: { sessionVersion: true },
+    })
+    if (!user || user.sessionVersion !== payload.sv) return null
     return { id: payload.sub }
   }
 }

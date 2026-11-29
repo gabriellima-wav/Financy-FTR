@@ -305,11 +305,13 @@ export function Modal({
   close,
   children,
   description,
+  size = 'medium',
 }: {
   title: string
   close: () => void
   children: ReactNode
   description?: string
+  size?: 'small' | 'medium' | 'large'
 }) {
   return (
     <Dialog.Root
@@ -321,7 +323,7 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content
-          className="modal"
+          className={'modal modal--' + size}
           aria-describedby={description ? 'modal-desc' : undefined}
         >
           <div className="between">

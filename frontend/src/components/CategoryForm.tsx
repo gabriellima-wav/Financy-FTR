@@ -31,6 +31,7 @@ export function CategoryForm({
   const save = useSave(item ? 'updateCategory' : 'createCategory', close)
   return (
     <Modal
+      size="medium"
       title={item ? 'Editar categoria' : 'Nova categoria'}
       description="Organize suas transações com categorias"
       close={close}

@@ -52,6 +52,7 @@ export function TransactionForm({
   const errors = form.formState.errors
   return (
     <Modal
+      size="medium"
       title={item ? 'Editar transação' : 'Nova transação'}
       description="Registre sua despesa ou receita"
       close={close}

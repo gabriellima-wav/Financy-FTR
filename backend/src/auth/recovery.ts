@@ -81,12 +81,15 @@ export class RecoveryService {
       resetDigest: digest(token),
       resetExpires: { gt: new Date() },
     }
-    if (!(await this.db.user.findFirst({ where, select: { id: true } })))
-      throw new BadRequestException('Link inválido ou expirado.')
     const passwordHash = await hash(password, 12)
     const result = await this.db.user.updateMany({
-      where: { ...where, resetExpires: { gt: new Date() } },
-      data: { passwordHash, resetDigest: null, resetExpires: null },
+      where,
+      data: {
+        passwordHash,
+        resetDigest: null,
+        resetExpires: null,
+        sessionVersion: { increment: 1 },
+      },
     })
     if (!result.count)
       throw new BadRequestException('Link inválido ou expirado.')

@@ -8,7 +8,7 @@ import { useMutation } from '@tanstack/react-query'
 import { mutations } from '../lib/graphql/mutations'
 import { request, setToken } from '../lib/graphql/client'
 import { Button } from '../components/ui/button'
-import { Icon, Field, ErrorText } from '../components/ui/common'
+import { Icon, Field } from '../components/ui/common'
 
 export function Auth({ signup = false }: { signup?: boolean }) {
   const resetToken =
@@ -130,7 +130,6 @@ export function Auth({ signup = false }: { signup?: boolean }) {
               </button>
             </div>
           )}
-          <ErrorText>{submit.error?.message}</ErrorText>
           <Button disabled={submit.isPending}>
             {submit.isPending ? 'Aguarde…' : signup ? 'Cadastrar' : 'Entrar'}
           </Button>

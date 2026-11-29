@@ -19,7 +19,10 @@ export class AuthService {
     const user = await this.db.user.findUnique({ where: { email } })
     if (!user || !(await compare(password, user.passwordHash)))
       throw new UnauthorizedException('E-mail ou senha inválidos')
-    return { user, token: this.jwt.sign({ sub: user.id }) }
+    return {
+      user,
+      token: this.jwt.sign({ sub: user.id, sv: user.sessionVersion }),
+    }
   }
   async register({ email, name, password }: RegisterInput) {
     const passwordHash = await hash(password, 12)
@@ -27,7 +30,10 @@ export class AuthService {
       const user = await this.db.user.create({
         data: { email, name, passwordHash },
       })
-      return { user, token: this.jwt.sign({ sub: user.id }) }
+      return {
+        user,
+        token: this.jwt.sign({ sub: user.id, sv: user.sessionVersion }),
+      }
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

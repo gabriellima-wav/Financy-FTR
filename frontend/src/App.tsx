@@ -1,22 +1,90 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Routes, Route, NavLink, Link, Navigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { request, subscribe, token, useSave } from './lib/graphql/client'
+import { request, setToken, subscribe, token, useSave } from './lib/graphql/client'
 import { workspace } from './lib/graphql/queries/workspace'
-import { Data, Category, Transaction, initials } from './lib/types'
+import { Data, Category, Transaction, User, initials } from './lib/types'
 import { CategoryForm } from './components/CategoryForm'
 import { TransactionForm } from './components/TransactionForm'
-import { Modal, ErrorText } from './components/ui/common'
+import { Modal, ErrorText, Icon } from './components/ui/common'
 import { Button } from './components/ui/button'
+import { Footer } from './components/Footer'
 import { Dashboard } from './pages/Dashboard'
 import { Transactions } from './pages/Transactions'
 import { Categories } from './pages/Categories'
 import { Profile } from './pages/Profile'
 import { Auth } from './pages/Auth'
+import { Theme, useTheme } from './lib/theme'
 type Editor =
   | { kind: 'category'; item?: Category }
   | { kind: 'transaction'; item?: Transaction }
   | { kind: 'deleteCategory' | 'deleteTransaction'; id: string; name: string }
+function UserMenu({ user }: { user: User }) {
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const closeMenu = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', closeMenu)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeMenu)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
+
+  return (
+    <div className="user-menu" ref={menuRef}>
+      <button
+        className="avatar user-menu-trigger"
+        type="button"
+        aria-label="Abrir menu do perfil"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen(!open)}
+      >
+        {initials(user.name)}
+      </button>
+      {open && (
+        <div className="user-menu-card" role="menu" aria-label="Menu do perfil">
+          <Link
+            className="user-menu-details"
+            to="/perfil"
+            role="menuitem"
+            aria-label="Abrir perfil"
+            onClick={() => setOpen(false)}
+          >
+            <strong>{user.name}</strong>
+            <span>{user.email}</span>
+          </Link>
+          <Link
+            className="user-menu-settings"
+            to="/perfil"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <Icon name="settings" size={18} />
+            Configurações
+          </Link>
+          <button
+            className="user-menu-logout"
+            type="button"
+            role="menuitem"
+            onClick={() => setToken()}
+          >
+            <Icon name="log-out" size={18} />
+            Sair
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
 function DeleteDialog({
   editor,
   close,
@@ -27,6 +95,7 @@ function DeleteDialog({
   const save = useSave(editor.kind, close)
   return (
     <Modal
+      size="small"
       title={
         editor.kind === 'deleteCategory'
           ? 'Excluir categoria'
@@ -51,7 +120,15 @@ function DeleteDialog({
     </Modal>
   )
 }
-function FinanceApp({ session }: { session: string }) {
+function FinanceApp({
+  session,
+  theme,
+  setTheme,
+}: {
+  session: string
+  theme: Theme
+  setTheme: (theme: Theme) => void
+}) {
   const [editor, setEditor] = useState<Editor | null>(null)
   const close = () => setEditor(null)
   const query = useQuery({
@@ -90,9 +167,7 @@ function FinanceApp({ session }: { session: string }) {
               </NavLink>
             ))}
           </nav>
-          <Link className="avatar" aria-label="Perfil" to="/perfil">
-            {initials(data.me.name)}
-          </Link>
+          <UserMenu user={data.me} />
         </div>
       </header>
       <main className="workspace">
@@ -137,10 +212,14 @@ function FinanceApp({ session }: { session: string }) {
               />
             }
           />
-          <Route path="/perfil" element={<Profile user={data.me} />} />
+          <Route
+            path="/perfil"
+            element={<Profile user={data.me} theme={theme} setTheme={setTheme} />}
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <Footer />
       {editor?.kind === 'category' && (
         <CategoryForm item={editor.item} close={close} />
       )}
@@ -161,6 +240,7 @@ function FinanceApp({ session }: { session: string }) {
 export function App() {
   const session = useSyncExternalStore(subscribe, token)
   const cache = useQueryClient()
+  const { theme, setTheme } = useTheme()
   useEffect(
     () => () => {
       cache.removeQueries({ queryKey: ['workspace', session] })
@@ -168,7 +248,12 @@ export function App() {
     [cache, session],
   )
   return session ? (
-    <FinanceApp key={session} session={session} />
+    <FinanceApp
+      key={session}
+      session={session}
+      theme={theme}
+      setTheme={setTheme}
+    />
   ) : (
     <Routes>
       <Route path="/" element={<Auth key="login" />} />

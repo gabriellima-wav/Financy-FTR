@@ -26,6 +26,7 @@ export default defineConfig({
           'file:' + join(tmpdir(), 'financy-' + randomUUID() + '.db'),
         JWT_SECRET: randomBytes(32).toString('hex'),
         PORT: String(apiPort),
+        FRONTEND_URL: `http://127.0.0.1:${webPort}`,
       },
     },
     {
