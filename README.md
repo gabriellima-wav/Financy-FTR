@@ -60,6 +60,18 @@ Para ativar o envio do link, configure `SMTP_URL`, `MAIL_FROM` e `FRONTEND_URL` 
 - `frontend/src/lib/graphql` concentra o cliente autenticado e as operações GraphQL. As páginas usam TanStack Query para leitura, invalidação de cache e estados assíncronos.
 - `frontend/src/components` contém os formulários, dialogs e primitivas de interface. O style guide do Figma está em `frontend/src/style-guide.css`, com tipografia Inter e paleta semântica. Os componentes e estados de interação usam esses tokens em `frontend/src/styles.css`. O logo e os ícones fornecidos ficam em `frontend/public`.
 
+## Política de código
+
+- Não use o tipo `any`; modele o dado, use `unknown` quando necessário e faça o refinamento antes de consumi-lo.
+- Não use emojis na interface, no código ou em comentários. Para ícones da interface, use os componentes ou ativos já definidos no projeto.
+
+Valide a política em cada projeto antes de enviar uma alteração:
+
+```sh
+cd frontend && pnpm check:policy
+cd ../backend && pnpm check:policy
+```
+
 ## Verificação de ponta a ponta
 
 Com as dependências de ambos os projetos instaladas e o Prisma Client gerado, execute a partir de `frontend/`:
