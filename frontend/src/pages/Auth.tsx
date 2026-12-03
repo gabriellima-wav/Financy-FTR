@@ -9,6 +9,8 @@ import { mutations } from '../lib/graphql/mutations'
 import { request, setToken } from '../lib/graphql/client'
 import { Button } from '../components/ui/button'
 import { Icon, Field } from '../components/ui/common'
+import { clearLoginAttempts, registerLoginAttempt } from '../lib/login-rate-limit'
+import { passwordSchema } from '../lib/validation'
 
 export function Auth({ signup = false }: { signup?: boolean }) {
   const resetToken =
@@ -22,13 +24,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       ? z.string().trim().min(1, 'Informe seu nome').max(100)
       : z.string(),
     email: z.string().trim().email('Informe um e-mail válido').max(254),
-    password: z
-      .string()
-      .min(8, 'Use pelo menos 8 caracteres')
-      .refine(
-        (v) => new TextEncoder().encode(v).length <= 72,
-        'Use até 72 bytes',
-      ),
+    password: signup ? passwordSchema : z.string().min(1, 'Informe sua senha').max(72),
     remember: z.boolean(),
   })
   const {
@@ -47,11 +43,16 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       password,
       remember,
     }: z.infer<typeof schema>) => {
+      if (!signup) {
+        const rateLimitMessage = registerLoginAttempt()
+        if (rateLimitMessage) throw new Error(rateLimitMessage)
+      }
       const result = await request<Record<string, { token: string }>>(
         mutations[action],
         { data: signup ? { name, email, password } : { email, password } },
       )
-      setToken(result[action].token, remember)
+      if (!signup) clearLoginAttempts()
+      setToken(result[action].token, Boolean(remember))
       navigate('/', { replace: true })
     },
   })
@@ -95,7 +96,9 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             title="Senha"
             error={errors.password?.message}
             hint={
-              signup ? 'A senha deve ter no mínimo 8 caracteres' : undefined
+              signup
+                ? 'Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial'
+                : undefined
             }
           >
             <span className="input-icon">

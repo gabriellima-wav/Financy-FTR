@@ -1,6 +1,6 @@
 import { Field, ID, ObjectType, InputType } from '@nestjs/graphql'
 import { IsString, Length } from 'class-validator'
-import { Trim } from '../validation'
+import { SanitizeText } from '../validation'
 
 @ObjectType()
 export class User {
@@ -10,5 +10,5 @@ export class User {
 }
 @InputType()
 export class ProfileInput {
-  @Field() @Trim() @IsString() @Length(1, 100) name!: string
+  @Field() @SanitizeText() @IsString() @Length(1, 100) name!: string
 }

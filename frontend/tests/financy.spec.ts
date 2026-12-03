@@ -9,7 +9,7 @@ test('cadastro, categorias, transações, perfil e login', async ({ page }) => {
   await page.getByRole('link', { name: 'Criar conta' }).click()
   await page.getByLabel('Nome completo').fill('Conta teste')
   await page.getByLabel('E-mail').fill(email)
-  await page.getByPlaceholder('Digite sua senha').fill('SenhaTeste123')
+  await page.getByPlaceholder('Digite sua senha').fill('SenhaTeste123!')
   await page.getByRole('button', { name: 'Cadastrar' }).click()
   await page.getByRole('link', { name: 'Categorias', exact: true }).click()
   await page.getByRole('button', { name: 'Nova categoria' }).click()
@@ -68,7 +68,7 @@ test('cadastro, categorias, transações, perfil e login', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Novo nome' })).toBeVisible()
   await page.getByRole('button', { name: 'Sair da conta' }).click()
   await page.getByLabel('E-mail').fill(email)
-  await page.getByPlaceholder('Digite sua senha').fill('SenhaTeste123')
+  await page.getByPlaceholder('Digite sua senha').fill('SenhaTeste123!')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByText('Saldo total')).toBeVisible()
 })
@@ -94,13 +94,24 @@ test('API valida os dados e isola as duas contas em todas as operações', async
       {
         data: {
           name: 'Teste',
-          password: 'SenhaTeste123',
+          password: 'SenhaTeste123!',
           email: randomUUID() + '@example.com',
         },
       },
     )
     return r.data.register.token as string
   }
+  expect(
+    (
+      await gql('mutation($data:RegisterInput!){register(data:$data){token}}', {
+        data: {
+          name: 'Teste',
+          password: 'senhateste123',
+          email: randomUUID() + '@example.com',
+        },
+      })
+    ).errors,
+  ).toBeTruthy()
   const a = await register(),
     b = await register()
   const list = '{listCategories{id} listTransactions{id}}'

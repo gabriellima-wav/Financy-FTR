@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { request } from '../lib/graphql/client'
 import { Modal, Field, ErrorText } from './ui/common'
 import { Button } from './ui/button'
+import { passwordSchema } from '../lib/validation'
 export function Recovery({
   token,
   close,
@@ -13,15 +14,7 @@ export function Recovery({
   close: () => void
 }) {
   const schema = z.object({
-    value: token
-      ? z
-          .string()
-          .min(8, 'Use pelo menos 8 caracteres')
-          .refine(
-            (v) => new TextEncoder().encode(v).length <= 72,
-            'Senha muito longa',
-          )
-      : z.string().trim().email('Informe um e-mail válido'),
+    value: token ? passwordSchema : z.string().trim().email('Informe um e-mail válido'),
   })
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -64,6 +57,7 @@ export function Recovery({
               autoComplete={token ? 'new-password' : 'email'}
               {...form.register('value')}
             />
+          {token && <small>Use maiúscula, minúscula, número e caractere especial.</small>}
           </Field>
           <ErrorText>{save.error?.message}</ErrorText>
           <Button disabled={save.isPending}>

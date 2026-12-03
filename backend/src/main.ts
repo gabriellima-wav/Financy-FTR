@@ -2,6 +2,7 @@ import 'reflect-metadata'
 import 'dotenv/config'
 import { ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { AppModule } from './app.module'
 
 function allowedOrigins() {
@@ -13,6 +14,13 @@ function allowedOrigins() {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
+  app.use((_req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) => {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'DENY')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    next()
+  })
   const origins = allowedOrigins()
   app.enableCors({
     origin(origin, callback) {

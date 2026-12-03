@@ -16,7 +16,7 @@ import {
   Max,
   Min,
 } from 'class-validator'
-import { Trim } from '../validation'
+import { SanitizeText } from '../validation'
 import { Category } from '../categories/category.model'
 export enum TransactionType {
   INCOME = 'INCOME',
@@ -26,7 +26,7 @@ registerEnumType(TransactionType, { name: 'TransactionType' })
 
 @InputType()
 export class TransactionInput {
-  @Field() @Trim() @IsString() @Length(1, 200) description!: string
+  @Field() @SanitizeText() @IsString() @Length(1, 200) description!: string
   @Field()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   @IsDateString({ strict: true })

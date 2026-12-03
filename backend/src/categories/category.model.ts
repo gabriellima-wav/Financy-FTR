@@ -1,6 +1,6 @@
 import { Field, ID, InputType, ObjectType } from '@nestjs/graphql'
 import { IsIn, IsOptional, IsString, Length, MaxLength } from 'class-validator'
-import { Trim } from '../validation'
+import { SanitizeText } from '../validation'
 const icons = [
   'briefcase-business',
   'car-front',
@@ -23,10 +23,10 @@ const colors = ['green', 'blue', 'purple', 'pink', 'red', 'orange', 'yellow']
 
 @InputType()
 export class CategoryInput {
-  @Field() @Trim() @IsString() @Length(1, 100) title!: string
+  @Field() @SanitizeText() @IsString() @Length(1, 100) title!: string
   @Field({ nullable: true })
   @IsOptional()
-  @Trim()
+  @SanitizeText()
   @IsString()
   @MaxLength(300)
   description?: string

@@ -1,20 +1,25 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Routes, Route, NavLink, Link, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Routes, Route, NavLink, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { request, setToken, subscribe, token, useSave } from './lib/graphql/client'
 import { workspace } from './lib/graphql/queries/workspace'
 import { Data, Category, Transaction, User, initials } from './lib/types'
-import { CategoryForm } from './components/CategoryForm'
-import { TransactionForm } from './components/TransactionForm'
 import { Modal, ErrorText, Icon } from './components/ui/common'
 import { Button } from './components/ui/button'
 import { Footer } from './components/Footer'
-import { Dashboard } from './pages/Dashboard'
-import { Transactions } from './pages/Transactions'
-import { Categories } from './pages/Categories'
-import { Profile } from './pages/Profile'
-import { Auth } from './pages/Auth'
 import { Theme, useTheme } from './lib/theme'
+const Dashboard = lazy(() => import('./pages/Dashboard').then(({ Dashboard }) => ({ default: Dashboard })))
+const Transactions = lazy(() => import('./pages/Transactions').then(({ Transactions }) => ({ default: Transactions })))
+const Categories = lazy(() => import('./pages/Categories').then(({ Categories }) => ({ default: Categories })))
+const Profile = lazy(() => import('./pages/Profile').then(({ Profile }) => ({ default: Profile })))
+const Auth = lazy(() => import('./pages/Auth').then(({ Auth }) => ({ default: Auth })))
+const CategoryForm = lazy(() => import('./components/CategoryForm').then(({ CategoryForm }) => ({ default: CategoryForm })))
+const TransactionForm = lazy(() => import('./components/TransactionForm').then(({ TransactionForm }) => ({ default: TransactionForm })))
+const NotFound = lazy(() => import('./pages/NotFound').then(({ NotFound }) => ({ default: NotFound })))
+
+function RouteLoading() {
+  return <main className="empty" role="status">Carregando…</main>
+}
 type Editor =
   | { kind: 'category'; item?: Category }
   | { kind: 'transaction'; item?: Transaction }
@@ -172,7 +177,8 @@ function FinanceApp({
       </header>
       <main className="workspace">
         {query.isError && <ErrorText>{query.error.message}</ErrorText>}
-        <Routes>
+        <Suspense fallback={<RouteLoading />}>
+          <Routes>
           <Route
             path="/"
             element={
@@ -216,8 +222,9 @@ function FinanceApp({
             path="/perfil"
             element={<Profile user={data.me} theme={theme} setTheme={setTheme} />}
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<NotFound authenticated />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       {editor?.kind === 'category' && (
@@ -258,7 +265,7 @@ export function App() {
     <Routes>
       <Route path="/" element={<Auth key="login" />} />
       <Route path="/cadastro" element={<Auth key="register" signup />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

@@ -24,7 +24,15 @@ class RecoveryInput {
 @InputType()
 class ResetInput {
   @Field() @Matches(/^[a-f0-9]{64}$/) token!: string
-  @Field() @IsString() @Length(8, 72) @IsByteLength(8, 72) password!: string
+  @Field()
+  @IsString()
+  @Length(8, 72)
+  @IsByteLength(8, 72)
+  @Matches(/[a-z]/, { message: 'A senha deve incluir uma letra minúscula' })
+  @Matches(/[A-Z]/, { message: 'A senha deve incluir uma letra maiúscula' })
+  @Matches(/\d/, { message: 'A senha deve incluir um número' })
+  @Matches(/[^A-Za-z0-9\s]/, { message: 'A senha deve incluir um caractere especial' })
+  password!: string
 }
 const digest = (token: string) =>
   createHash('sha256').update(token).digest('hex')

@@ -753,6 +753,23 @@ h2 {
   text-align: center;
   padding: 30px;
 }
+.not-found {
+  width: min(480px, calc(100% - 32px));
+  margin: auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.not-found > p {
+  color: var(--brand);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+.not-found > span {
+  color: var(--muted);
+}
 .statline {
   gap: 16px;
 }
